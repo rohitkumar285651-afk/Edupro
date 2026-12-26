@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  quality-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip install -e .
+
+      - name: Run Ruff Lint
+        run: python -m ruff check .
+
+      - name: Run Ruff Format Check
+        run: python -m ruff format --check .
+
+      - name: Run Mypy Type Check
+        run: python -m mypy src/
+
+      - name: Run Integration Pipeline
+        run: python -m edupro.integration
+
+      - name: Run Pytest with Coverage Enforcement (>=85%)
+        run: |
+          python -m pytest --cov=src --cov-fail-under=85 tests/
+
+      - name: Security Vulnerability Scan (pip-audit)
+        run: |
+          python -m pip_audit -r requirements.txt

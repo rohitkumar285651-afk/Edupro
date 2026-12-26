@@ -1,0 +1,14 @@
+version: "3.8"
+
+services:
+  edupro-dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: edupro_dashboard
+    ports:
+      - "8501:8501"
+    environment:
+      - EDUPRO_RANDOM_SEED=42
+      - EDUPRO_LOG_LEVEL=INFO
+    restart: unless-stopped
