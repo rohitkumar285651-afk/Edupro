@@ -7,3 +7,4 @@ mypy==2.4.0
 hypothesis==6.168.5
 pip-audit==2.10.1
 pre-commit>=3.5.0
+httpx>=0.27.0
